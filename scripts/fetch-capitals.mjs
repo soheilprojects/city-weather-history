@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { access, readFile, rename, writeFile } from "node:fs/promises";
 
 const dir = "data/capitals";
-const first = 1940, last = new Date().getFullYear() - 1;
+const first = 1940, last = 2025; // fixed, so the set stays consistent across New Year
 const days = (Date.UTC(last + 1, 0, 1) - Date.UTC(first, 0, 1)) / 864e5;
 const max = Number(process.env.MAX || 14);
 const gap = Math.max(70, Number(process.env.GAP || 600));
