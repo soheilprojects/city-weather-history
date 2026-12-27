@@ -1,0 +1,42 @@
+name: fetch
+on:
+  schedule:
+    - cron: "20 0 * * *" # just after Open-Meteo's daily limit resets (UTC)
+  workflow_dispatch:
+    inputs:
+      max:
+        description: Most cities to fetch in this run
+        default: "14"
+concurrency: fetch # never two runs at once
+permissions:
+  contents: write
+  actions: write # to switch the schedule off when done
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Fetch
+        env:
+          MAX: ${{ inputs.max || '14' }}
+        # exit code 2 is the daily limit, which is expected
+        run: node scripts/fetch-capitals.mjs || [ $? -eq 2 ]
+      - name: Check and commit
+        if: always()
+        run: |
+          node scripts/fetch-capitals.mjs --check | tee check.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Add city weather history"
+          git push
+      - name: Stop the schedule when complete
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q ' 0 missing' check.txt; then gh workflow disable fetch.yml; fi
