@@ -40,4 +40,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if grep -q ' 0 missing' check.txt; then gh workflow disable fetch.yml; fi
+          if grep -q ' 0 missing of 319, 0 awaiting' check.txt; then gh workflow disable fetch.yml; fi
