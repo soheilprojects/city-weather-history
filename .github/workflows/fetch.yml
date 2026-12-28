@@ -1,7 +1,9 @@
 name: fetch
 on:
   schedule:
-    - cron: "20 0 * * *" # just after Open-Meteo's daily limit resets (UTC)
+    # GitHub may start a scheduled run late or skip it, so try several times a day.
+    # Once the daily limit is used, later runs stop at their first request.
+    - cron: "17 1,5,9,13,17,21 * * *" # UTC
   workflow_dispatch:
     inputs:
       max:
